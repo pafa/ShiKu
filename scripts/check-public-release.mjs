@@ -249,6 +249,17 @@ async function browserAudit(base,allowed) {
         }else assert.deepEqual(events,[],'GPC must suppress all visitor measurements');
         await page.locator('[data-action=person]').click();
         await page.getByRole('button',{name:'离馆',exact:true}).click();await page.locator('#open-registration').waitFor();
+        // This route used to require two named shoe meshes. A single-surface
+        // scan can pass the rig tests and still fail to appear in the studio.
+        await page.goto(new URL('walk-study.html',base).href);
+        await page.waitForFunction(()=>document.querySelector('#play')?.disabled===false);
+        for(const name of ['qing','heng']){
+          const stats=await page.locator('#'+name+'-stats').innerText();
+          assert.match(stats,/^\d+\.\d+ 步\/分/,name+' 试走数据');
+        }
+        await page.locator('[data-yaw="180"]').click();
+        await page.locator('#time').fill('500');
+        await page.waitForFunction(()=>document.querySelector('#time').getAttribute('aria-valuetext')?.startsWith('3.00 秒'));
         assert.deepEqual([...runtimeErrors],[],id+' 前端回归');
       }finally{await ctx.close();}
     }

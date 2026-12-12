@@ -32,6 +32,68 @@ async function readMesh(path,compressed){
   return scene;
 }
 
+// Measure the posed skeleton, not the motion data before foot placement.
+// These are regression budgets for this 60 Hz flat-floor replay, not human
+// gait criteria. An earlier solver snapped 16-18° in one frame and stayed
+// at the reach limit for up to nine frames just before heel strike.
+function checkLevelWalk(body,visitor,advance,forward,dt){
+  const point=bone=>bone.getWorldPosition(new THREE.Vector3());
+  const legs=['Left','Right'].map(side=>({
+    hip:body.getObjectByName(side+'UpLeg'),knee:body.getObjectByName(side+'Leg'),
+    foot:body.getObjectByName(side+'Foot'),hand:body.getObjectByName(side+'Hand'),
+    strikes:[],lock:0
+  }));
+  let frame=0,peak=0,longest=0,slip=0,gap=0,apart=0,opposed=0,speedSum=0;
+  advance(3,forward);
+  advance(10,forward,1,({state,after})=>{
+    speedSum+=state.lastSpeed;
+    const separation=after[0].z-after[1].z;
+    if(Math.abs(separation)>.2){
+      apart++;
+      const swing=point(legs[0].hand).z-point(legs[1].hand).z;
+      if(swing*separation<0&&Math.abs(swing)>.05)opposed++;
+    }
+    assert(state.feet.some(f=>f.held),visitor.id+' walked without a supporting foot');
+    for(const [i,leg] of legs.entries()){
+      const knee=point(leg.knee),shin=after[i].clone().sub(knee);
+      const angle=THREE.MathUtils.radToDeg(shin.angleTo(knee.sub(point(leg.hip))));
+      const change=leg.angle==null?Infinity:Math.abs(angle-leg.angle);
+      if(frame)peak=Math.max(peak,change);
+      leg.lock=angle<13&&change<.001?leg.lock+1:0;
+      if(leg.lock)longest=Math.max(longest,leg.lock+1);
+      leg.angle=angle;
+      const {anchor,held}=state.feet[i];
+      gap=Math.max(gap,held?Math.abs(anchor.y):-anchor.y);
+      if(held&&frame&&!leg.previous)leg.strikes.push(frame);
+      if(held&&leg.previous){
+        // Follow the SAME spot on the shoe. A heel-to-toe roll changes
+        // which vertex touches the floor without sliding the old contact.
+        const p=leg.foot.localToWorld(leg.local);
+        slip=Math.max(slip,Math.hypot(p.x-leg.previous.x,p.z-leg.previous.z));
+      }
+      leg.previous=held?anchor:null;
+      if(held)leg.local=leg.foot.worldToLocal(anchor.clone());
+    }
+    frame++;
+  });
+  // Count complete same-foot intervals to avoid bias from partial cycles
+  // at either edge of the sample. Each interval contains two steps.
+  let cycles=0,elapsed=0;
+  for(const {strikes} of legs){
+    assert(strikes.length>=3,visitor.id+' missing repeated heel strikes');
+    cycles+=strikes.length-1;
+    elapsed+=(strikes.at(-1)-strikes[0])*dt;
+  }
+  const cadence=120*cycles/elapsed,stepLength=speedSum/frame*60/cadence;
+  console.log(visitor.label+' 平地行走 '+cadence.toFixed(1)+' 步/分，平均步长 '+stepLength.toFixed(3)+
+    ' m，单帧膝角最大变化 '+peak.toFixed(2)+'°，最长伸膝平台 '+longest+
+    ' 帧，支撑脚单帧最大滑移 '+(slip*1000).toFixed(2)+' mm，接地偏差 '+(gap*1000).toFixed(2)+' mm');
+  assert(peak<12,visitor.id+' knee snapped during a straight walk');
+  assert(longest<=3,visitor.id+' knee locked near full extension');
+  assert(slip<.005&&gap<.003,visitor.id+' shoe lost contact or slid under load');
+  assert(apart>frame*.25&&opposed>apart*.8,visitor.id+' arm swing fell out of step');
+}
+
 for(const visitor of VISITORS){
   const rootGroup=new THREE.Group(),walker=makeWalker(flat),dt=1/60;
   const forward={x:0,z:-1},left={x:-1,z:0},right={x:1,z:0};
@@ -76,6 +138,10 @@ for(const visitor of VISITORS){
       }
     }
 
+    if(body===bodies[0]){
+      checkLevelWalk(body,visitor,advance,forward,dt);
+      walker.reset(0,0,0);rootGroup.position.set(0,0,0);rootGroup.updateMatrixWorld(true);rig.reset();
+    }
     advance(.3,null);advance(3.14,forward);advance(1.4,null);advance(2.35,left);
     let pivots=0;
     advance(1.8,right,1,({wasBraking,state,travel})=>{

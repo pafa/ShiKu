@@ -3894,20 +3894,29 @@
     },
     {
       "path": "assets/visitors-fitted/qing/card.webp",
-      "sha256": "9e6177dc07333987b729fc65c3a58a7c14e13cff5b2f93e93229b6cc96ad9e62",
+      "sha256": "66b1109c4f99543cdd20caef518c033467e0a2e09bdc6b86f28d62226c79e1bd",
       "license": "CC BY 4.0",
-      "credit": "ShiKu, Atelier Brown / ddd, Digital Reality Lab / HumanScanRepository",
-      "source": "https://sketchfab.com/3d-models/free-018-kana-walk-f465652729944a66aed790cd88fa0b0f",
-      "changes": "青禾的头部、发型、上衣和眼睑形变由 ShiKu 依据生成参考制作。保留改作的手部、裤装、骨架和鞋。鞋履来源 https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md 。见 assets/visitors-trousers/qing/SOURCES.md。选人头像由近景模型渲染。",
+      "credit": "Digital Reality Lab / HumanScanRepository · HSR0028-Body-058, ShiKu",
+      "source": "https://huggingface.co/datasets/digitalrealitylab/HSRD-100/tree/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/data/HSR0028/HSR0028-Body-058",
+      "changes": "由校正头部、手部和衣着后的三维人物在展馆光照下渲染。 详见 assets/visitors-trousers/qing/SOURCES.md。",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "path": "assets/visitors-fitted/qing/eyes.webp",
+      "sha256": "79131b47b964c5388411e89ac7a8e2853ee0816cb772ad01c93ccbbf7929db88",
+      "license": "CC BY 4.0",
+      "credit": "Digital Reality Lab / HumanScanRepository · HSR0028-Body-058, ShiKu",
+      "source": "https://huggingface.co/datasets/digitalrealitylab/HSRD-100/tree/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/data/HSR0028/HSR0028-Body-058",
+      "changes": "从整身扫描的眼部摄影纹理提取双眼，附加眼睑轮廓用于转动视线和眨眼。 详见 assets/visitors-trousers/qing/SOURCES.md。",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
     },
     {
       "path": "assets/visitors-fitted/qing/reference.webp",
-      "sha256": "c460a472c9c4e8d7b506d0887b68775449a6144a6c80fc57999974dd666b82b3",
+      "sha256": "947f2ddb2d1b9009df6f4b736411b65e8f46778386cd0d2d8fb6f732b8eed0c8",
       "license": "CC BY 4.0",
-      "credit": "ShiKu",
-      "source": "assets/visitors-trousers/qing/SOURCES.md",
-      "changes": "由 OpenAI ImageGen 生成的青禾三视图，用作虚构角色的头部造型参考，转码为 WebP。",
+      "credit": "Digital Reality Lab / HumanScanRepository · HSR0028-Body-058",
+      "source": "https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/preview/HSR0028-Body-058-Cover.jpg",
+      "changes": "作者发布的四面参考图转为 WebP，保留原水印与署名。 详见 assets/visitors-trousers/qing/SOURCES.md。",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
     },
     {
@@ -3930,29 +3939,29 @@
     },
     {
       "path": "assets/visitors-trousers/qing/gallery.glb",
-      "sha256": "4a1be2062b885db62bbaf027a1ec52b79b5a0a95300a9188d0c62ecea2402722",
+      "sha256": "1fca8e8d6a82cac6be614fa40ae27f255fa4ec26bea9516633e4fbc042316011",
       "license": "CC BY 4.0",
-      "credit": "ShiKu, Atelier Brown / ddd, Digital Reality Lab / HumanScanRepository",
-      "source": "https://sketchfab.com/3d-models/free-018-kana-walk-f465652729944a66aed790cd88fa0b0f",
-      "changes": "青禾的头部、发型、上衣和眼睑形变由 ShiKu 依据生成参考制作。保留改作的手部、裤装、骨架和鞋。鞋履来源 https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md 。见 assets/visitors-trousers/qing/SOURCES.md。兼容模式的漫游网格。",
+      "credit": "Digital Reality Lab / HumanScanRepository · HSR0028-Body-058, ShiKu",
+      "source": "https://huggingface.co/datasets/digitalrealitylab/HSRD-100/tree/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/data/HSR0028/HSR0028-Body-058",
+      "changes": "摄影测量网格重新配准、绑定，校正头部、手部、衣着、鞋底和眼睑。漫游模型使用 JPEG 色图。 详见 assets/visitors-trousers/qing/SOURCES.md。",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
     },
     {
       "path": "assets/visitors-trousers/qing/portrait.glb",
-      "sha256": "73605675420cdd40f0bb2751b7dd9e3c89eecdd7b64255971bd834208b44f4da",
+      "sha256": "e7096123db958b5b81bfa6c8b9cc5aa50000911ed52d6ef18757beae36d6ccf7",
       "license": "CC BY 4.0",
-      "credit": "ShiKu, Atelier Brown / ddd, Digital Reality Lab / HumanScanRepository",
-      "source": "https://sketchfab.com/3d-models/free-018-kana-walk-f465652729944a66aed790cd88fa0b0f",
-      "changes": "青禾的头部、发型、上衣和眼睑形变由 ShiKu 依据生成参考制作。保留改作的手部、裤装、骨架和鞋。鞋履来源 https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md 。见 assets/visitors-trousers/qing/SOURCES.md。近景网格。",
+      "credit": "Digital Reality Lab / HumanScanRepository · HSR0028-Body-058, ShiKu",
+      "source": "https://huggingface.co/datasets/digitalrealitylab/HSRD-100/tree/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/data/HSR0028/HSR0028-Body-058",
+      "changes": "用密集扫描配准脸部。调整姿态、手部、衣着、鞋底、骨架和眼睑，制作近景网格与纹理。 详见 assets/visitors-trousers/qing/SOURCES.md。",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
     },
     {
       "path": "assets/visitors-trousers/qing/walking.bin",
-      "sha256": "450eff73d3df688990ef847c1256b1d1182dd59792eb174ee533b4cadf1c9e36",
+      "sha256": "c2752c3506514aeebe44cf0bd656595de96b1ba110c484223dd563ce57045cde",
       "license": "CC BY 4.0",
-      "credit": "ShiKu, Atelier Brown / ddd, Digital Reality Lab / HumanScanRepository",
-      "source": "https://sketchfab.com/3d-models/free-018-kana-walk-f465652729944a66aed790cd88fa0b0f",
-      "changes": "青禾的头部、发型、上衣和眼睑形变由 ShiKu 依据生成参考制作。保留改作的手部、裤装、骨架和鞋。鞋履来源 https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md 。见 assets/visitors-trousers/qing/SOURCES.md。漫游网格使用 WebP 纹理及 gzip 压缩。",
+      "credit": "Digital Reality Lab / HumanScanRepository · HSR0028-Body-058, ShiKu",
+      "source": "https://huggingface.co/datasets/digitalrealitylab/HSRD-100/tree/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/data/HSR0028/HSR0028-Body-058",
+      "changes": "摄影测量网格重新配准、绑定，校正头部、手部、衣着、鞋底和眼睑。漫游模型使用 WebP 色图及 gzip 压缩。 详见 assets/visitors-trousers/qing/SOURCES.md。",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
     },
     {

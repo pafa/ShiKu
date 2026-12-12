@@ -7,11 +7,11 @@ function visitor(id,gender,label,description,edition){
   return {id,gender,label,description,profile:(gender==='female'?'女访客':'男访客')+' · 三维角色',
     body:folder+'gallery.glb',walkingBody:folder+'walking.bin',detailBody:folder+'portrait.glb',portrait:studio+'card.webp',
     reference:hasDisplayMedia(referenceImage)?{
-      image:referenceImage,caption:label+' · AI 生成的造型参考图',url:folder+'SOURCES.md'
+      image:referenceImage,caption:label+(id==='qing'?' · 整身扫描四面参考图':' · AI 生成的造型参考图'),url:folder+'SOURCES.md'
     }:null};
 }
 export const VISITORS=[
-  visitor('qing','female','青禾','象牙白罗纹针织衫 · 深咖直筒裤与珍珠耳钉','visitors-trousers'),
+  visitor('qing','female','青禾','蓝白条纹衬衫 · 靛蓝牛仔裤与黑白运动鞋','visitors-trousers'),
   visitor('heng','male','行川','驼色麂皮夹克 · 白色圆领衫与炭灰长裤','visitors-fitted')
 ];
 
