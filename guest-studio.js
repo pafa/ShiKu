@@ -19,10 +19,10 @@ export async function openGuestStudio({avatarId,onChoose,trigger,startWalking=fa
     <div class="gs-body">
       <div class="gs-view" tabindex="0" aria-label="人物三维预览，可拖动或按左右方向键旋转人物">
         <div class="gs-surface"></div><img class="gs-photo" alt="">
-        <aside class="gs-reference" id="gs-reference" aria-label="人物采集参照" hidden>
-          <button type="button" aria-label="收起采集参照">×</button>
+        <aside class="gs-reference" id="gs-reference" aria-label="人物造型参考" hidden>
+          <button type="button" aria-label="收起造型参考">×</button>
           <figure><img alt=""><figcaption></figcaption></figure>
-          <nav aria-label="参照图链接"><a class="gs-enlarge" target="_blank" rel="noopener noreferrer">放大参照图 ↗</a><a class="gs-origin" target="_blank" rel="noopener noreferrer">采集出处 ↗</a></nav>
+          <nav aria-label="参考图链接"><a class="gs-enlarge" target="_blank" rel="noopener noreferrer">放大参考图 ↗</a><a class="gs-origin" target="_blank" rel="noopener noreferrer">制作说明 ↗</a></nav>
         </aside>
         <div class="gs-modes" role="group" aria-label="取景"><button type="button" value="face" aria-pressed="false">面部</button><button type="button" value="portrait" aria-pressed="true">半身</button><button type="button" value="full" aria-pressed="false">全身</button><button type="button" value="feet" aria-pressed="false">脚步</button><button type="button" class="gs-walk" aria-pressed="false">试走几步</button></div>
         <div class="gs-rotate" role="group" aria-label="旋转人物"><button type="button" aria-label="向左旋转人物">↶</button><span>拖动旋转</span><button type="button" aria-label="向右旋转人物">↷</button></div>
@@ -30,7 +30,7 @@ export async function openGuestStudio({avatarId,onChoose,trigger,startWalking=fa
       <section class="gs-details" aria-label="形象选择">
         <div class="gs-caption"><span class="gs-gender"></span><h3 class="gs-name"></h3><p class="gs-description"></p></div>
         <div class="gs-pair" role="group" aria-label="切换形象"></div>
-        <button class="gs-reference-toggle" type="button" aria-controls="gs-reference" aria-expanded="false" hidden>查看采集参照</button>
+        <button class="gs-reference-toggle" type="button" aria-controls="gs-reference" aria-expanded="false" hidden>查看造型参考</button>
         <p class="gs-status" role="status"></p>
         <button class="gs-choose" type="button">选用此形象 <span aria-hidden="true">→</span></button>
       </section>
@@ -44,7 +44,7 @@ export async function openGuestStudio({avatarId,onChoose,trigger,startWalking=fa
     const ref=chosen.reference;
     open=!!(open&&ref);reference.hidden=!open;
     refToggle.setAttribute('aria-expanded',String(open));
-    refToggle.textContent=open?'收起采集参照':'查看采集参照';
+    refToggle.textContent=open?'收起造型参考':'查看造型参考';
     if(open){
       const img=reference.querySelector('img');
       img.src=ref.image;img.alt=ref.caption;reference.querySelector('figcaption').textContent=ref.caption;
@@ -97,6 +97,9 @@ export async function openGuestStudio({avatarId,onChoose,trigger,startWalking=fa
     if(!ready||!camera||!renderer)return;
     const width=stage.clientWidth,height=stage.clientHeight;
     if(width<1||height<1)return;
+    // Leave the head and moving feet clear of the two overlaid control bars.
+    const zoom=framing==='full'?Math.max(.48,Math.min(1,1.2*(height-128)/height)):1;
+    if(camera.zoom!==zoom){camera.zoom=zoom;camera.updateProjectionMatrix();}
     releaseLighting?.focus(framing);
     frameVisitor(camera,person,framing,yaw,cameraX,cameraZ);
   }
@@ -109,11 +112,17 @@ export async function openGuestStudio({avatarId,onChoose,trigger,startWalking=fa
   function advanceWalk(dt){
     walkTime+=dt;
     const curve=walkingAngle(walkTime);
-    // Give two complete strides at the same pace before rounding the bend.
-    // The gallery walker supplies its own acceleration and braking.
-    const motion=walker.step(dt,walkTime<4.65?{x:Math.sin(curve),z:-Math.cos(curve)}:null,.88);
+    // Approach the exhibit, slow down to see it, then turn and walk back.
+    let direction=null,pace=.88;
+    if(walkTime<4.9){
+      direction={x:Math.sin(curve),z:-Math.cos(curve)};
+      if(walkTime>=2.8)pace=.42;
+    }else if(walkTime>=5.75&&walkTime<8.15){
+      direction={x:-Math.sin(curve),z:Math.cos(curve)};
+    }
+    const motion=walker.step(dt,direction,pace);
     const p=walker.state;actor.root.position.set(p.x,0,p.z);actor.root.rotation.y=p.heading;
-    const art=walkTime>2.9?{x:p.x+1.35,y:person.eyeY+.04,z:p.z-2.4,kind:'art'}:null;
+    const art=walkTime>2.8&&walkTime<5.75?{x:p.x+1.35,y:person.eyeY+.04,z:p.z-2.4,kind:'art'}:null;
     actor.update({...motion,attention:art});
   }
   const syncClock=()=>{lastTime=performance.now();};
@@ -134,7 +143,7 @@ export async function openGuestStudio({avatarId,onChoose,trigger,startWalking=fa
       const p=walker.state;
       releaseLighting.follow(p.x,p.z);
       const follow=1-Math.exp(-dt*(framing==='feet'?12:2.8));cameraZ+=(p.z-cameraZ)*follow;cameraX+=(p.x-cameraX)*follow;drawCamera();
-      if(walkTime>5.9&&!walker.moving()&&!actor.isSettling()){
+      if(walkTime>8.15&&!walker.moving()&&!actor.isSettling()){
         walking=false;walkButton.textContent='再走一次';walkButton.setAttribute('aria-pressed','false');
       }
     }else{
@@ -157,7 +166,7 @@ export async function openGuestStudio({avatarId,onChoose,trigger,startWalking=fa
     stage.dataset.mode='loading';describe();disarm();status.textContent='正在载入人物…';
     if(!actor){if(hasRenderer===false&&stage.dataset.failed)fallback();return;}
     try{
-      // Make the walkable body visible first. The near scan can then arrive
+      // Make the walkable body visible first. The close-up mesh can then arrive
       // without blocking this portrait, or restarting an ongoing movement.
       void actor.setDetail(false);
       if(!await actor.setAppearance(chosen.id))throw Error('model');

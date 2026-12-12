@@ -3849,38 +3849,47 @@
     },
     {
       "path": "assets/visitors-fitted/heng/card.webp",
-      "sha256": "e19668468a641107f3b075598c0909010336f97047b81900bda1b373b4911c13",
+      "sha256": "f4cb30179236c166f50a7907d9e86dfacdc83c43d3cdde62620a4f0e43522738",
       "license": "作者明确授权使用、重建及公开成品并要求署名、链接；鞋 CC BY 4.0",
-      "credit": "Yukihiro Iwayama, Digital Reality Lab / HumanScanRepository",
+      "credit": "ShiKu, Yukihiro Iwayama, Digital Reality Lab / HumanScanRepository",
       "source": "https://github.com/HappyOcean/Full_Body_Photogrammetry",
-      "changes": "人体照片重建、换装绑定及鞋组件改作。鞋来源 https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md 。详见 assets/visitors-fitted/heng/SOURCES.md。",
+      "changes": "行川的头部、发型、上衣、眼睑形变与高斯点由 ShiKu 依据生成参考制作。沿用改作的手部、裤装与骨架。行川沿用深色系带鞋。选人肖像由近景模型渲染。鞋履来源 https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md 。见 assets/visitors-fitted/heng/SOURCES.md。选人头像由近景模型渲染。",
       "licenseUrl": "https://github.com/HappyOcean/Full_Body_Photogrammetry/blob/ff5ba9ac9258741ecf395c2902365540afd960a2/README.md"
     },
     {
       "path": "assets/visitors-fitted/heng/gallery.glb",
-      "sha256": "8bfb3a65d74850ff7c934436bf1f920d78cd12aba9239d4e40ea7ec146c32b60",
+      "sha256": "1b5d7f25aa1a7e1dad383ff488d88a6aa459abd90bc68a43184f086a3080504e",
       "license": "作者明确授权使用、重建及公开成品并要求署名、链接；鞋 CC BY 4.0",
-      "credit": "Yukihiro Iwayama, Digital Reality Lab / HumanScanRepository",
+      "credit": "ShiKu, Yukihiro Iwayama, Digital Reality Lab / HumanScanRepository",
       "source": "https://github.com/HappyOcean/Full_Body_Photogrammetry",
-      "changes": "人体照片重建、换装绑定及鞋组件改作。鞋来源 https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md 。详见 assets/visitors-fitted/heng/SOURCES.md。",
+      "changes": "行川的头部、发型、上衣、眼睑形变与高斯点由 ShiKu 依据生成参考制作。沿用改作的手部、裤装与骨架。行川沿用深色系带鞋。鞋履来源 https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md 。见 assets/visitors-fitted/heng/SOURCES.md。兼容模式的漫游网格。",
       "licenseUrl": "https://github.com/HappyOcean/Full_Body_Photogrammetry/blob/ff5ba9ac9258741ecf395c2902365540afd960a2/README.md"
     },
     {
       "path": "assets/visitors-fitted/heng/portrait.glb",
-      "sha256": "d896473aa46d105fd774fcf04dca448f64979cea3fa0a3e3355cdbee45a5e151",
+      "sha256": "6963505ed8294c3a3c4ba48f62c8b8fe579564d8aa66a202dfddd2f1c72d4c54",
       "license": "作者明确授权使用、重建及公开成品并要求署名、链接；鞋 CC BY 4.0",
-      "credit": "Yukihiro Iwayama, Digital Reality Lab / HumanScanRepository",
+      "credit": "ShiKu, Yukihiro Iwayama, Digital Reality Lab / HumanScanRepository",
       "source": "https://github.com/HappyOcean/Full_Body_Photogrammetry",
-      "changes": "人体照片重建、换装绑定及鞋组件改作。鞋来源 https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md 。详见 assets/visitors-fitted/heng/SOURCES.md。",
+      "changes": "行川的头部、发型、上衣、眼睑形变与高斯点由 ShiKu 依据生成参考制作。沿用改作的手部、裤装与骨架。行川沿用深色系带鞋。鞋履来源 https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md 。见 assets/visitors-fitted/heng/SOURCES.md。近景网格。",
       "licenseUrl": "https://github.com/HappyOcean/Full_Body_Photogrammetry/blob/ff5ba9ac9258741ecf395c2902365540afd960a2/README.md"
     },
     {
+      "path": "assets/visitors-fitted/heng/reference.webp",
+      "sha256": "f0a8aabb76e783cc2d13c4265d634bd8a9652bdd9e40e5be3be1fb4e13106b8e",
+      "license": "CC BY 4.0",
+      "credit": "ShiKu",
+      "source": "assets/visitors-fitted/heng/SOURCES.md",
+      "changes": "由 OpenAI ImageGen 生成的行川三视图，用作虚构角色的头部造型参考，转码为 WebP。",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
       "path": "assets/visitors-fitted/heng/walking.bin",
-      "sha256": "00efb86bcb3fe7d7197e8b368c49d355c3f987dadd2a3362f2511c2991fe5273",
+      "sha256": "f5898ff5a5e69ed21b0d5e666667a37354683f038a309ba9cf6d0ea57975db78",
       "license": "作者明确授权使用、重建及公开成品并要求署名、链接；鞋 CC BY 4.0",
-      "credit": "Yukihiro Iwayama, Digital Reality Lab / HumanScanRepository",
+      "credit": "ShiKu, Yukihiro Iwayama, Digital Reality Lab / HumanScanRepository",
       "source": "https://github.com/HappyOcean/Full_Body_Photogrammetry",
-      "changes": "人体照片重建、换装绑定及鞋组件改作。鞋来源 https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md 。详见 assets/visitors-fitted/heng/SOURCES.md。 展厅漫游版；保留原始网格、骨骼、蒙皮及材质，漫游贴图最长边1024像素，采用 gzip 编码。",
+      "changes": "行川的头部、发型、上衣、眼睑形变与高斯点由 ShiKu 依据生成参考制作。沿用改作的手部、裤装与骨架。行川沿用深色系带鞋。鞋履来源 https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md 。见 assets/visitors-fitted/heng/SOURCES.md。漫游网格使用 WebP 纹理及 gzip 压缩。",
       "licenseUrl": "https://github.com/HappyOcean/Full_Body_Photogrammetry/blob/ff5ba9ac9258741ecf395c2902365540afd960a2/README.md"
     },
     {
@@ -3894,11 +3903,20 @@
     },
     {
       "path": "assets/visitors-fitted/qing/card.webp",
-      "sha256": "c5e21f05588475e1f6ff61292c29d074af468ce396b20ea0307c2a76e400d90c",
+      "sha256": "52e4a0eab2f8797d02c9d42153795a962b87278b0f270f4e3ebd89af7a22cc91",
       "license": "CC BY 4.0",
-      "credit": "Atelier Brown / ddd, Digital Reality Lab / HumanScanRepository",
+      "credit": "ShiKu, Atelier Brown / ddd, Digital Reality Lab / HumanScanRepository",
       "source": "https://sketchfab.com/3d-models/free-018-kana-walk-f465652729944a66aed790cd88fa0b0f",
-      "changes": "换装、绑定、纹理及鞋组件改作。鞋和衣物改作来源 https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md 。详见 assets/visitors-trousers/qing/SOURCES.md。",
+      "changes": "青禾的头部、发型、上衣、眼睑形变与高斯点由 ShiKu 依据生成参考制作。沿用改作的手部、裤装与骨架。青禾沿用鞋底接地点，重做米白低帮鞋。选人肖像由近景模型渲染。鞋履来源 https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md 。见 assets/visitors-trousers/qing/SOURCES.md。选人头像由近景模型渲染。",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "path": "assets/visitors-fitted/qing/reference.webp",
+      "sha256": "8c880ac364a854396bbedc910e62ad050b925d23a1ffd25a51faedbb4cee36a7",
+      "license": "CC BY 4.0",
+      "credit": "ShiKu",
+      "source": "assets/visitors-trousers/qing/SOURCES.md",
+      "changes": "由 OpenAI ImageGen 生成的青禾三视图，用作虚构角色的头部造型参考，转码为 WebP。",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
     },
     {
@@ -3921,29 +3939,29 @@
     },
     {
       "path": "assets/visitors-trousers/qing/gallery.glb",
-      "sha256": "fdf5e35c6371838e55fdf90b9266e4b8cf8be9cd02917ed38fd004a27a0486ac",
+      "sha256": "5acccc0215174345df3efb1226efe4df50ecbc4c0ed21102ff4a977fb0da7170",
       "license": "CC BY 4.0",
-      "credit": "Atelier Brown / ddd, Digital Reality Lab / HumanScanRepository",
+      "credit": "ShiKu, Atelier Brown / ddd, Digital Reality Lab / HumanScanRepository",
       "source": "https://sketchfab.com/3d-models/free-018-kana-walk-f465652729944a66aed790cd88fa0b0f",
-      "changes": "换装、绑定、纹理及鞋组件改作。鞋和衣物改作来源 https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md 。详见 assets/visitors-trousers/qing/SOURCES.md。",
+      "changes": "青禾的头部、发型、上衣、眼睑形变与高斯点由 ShiKu 依据生成参考制作。沿用改作的手部、裤装与骨架。青禾沿用鞋底接地点，重做米白低帮鞋。鞋履来源 https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md 。见 assets/visitors-trousers/qing/SOURCES.md。兼容模式的漫游网格。",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
     },
     {
       "path": "assets/visitors-trousers/qing/portrait.glb",
-      "sha256": "c5b1b5ecf1e2b20df9084eafbbfba49bec9825bbd2c7caa943881dc98a6cd135",
+      "sha256": "78999c91924c4b5ce805d6647a48b1fc442ed6e38a1fda0f159fc5ec8eb8cea6",
       "license": "CC BY 4.0",
-      "credit": "Atelier Brown / ddd, Digital Reality Lab / HumanScanRepository",
+      "credit": "ShiKu, Atelier Brown / ddd, Digital Reality Lab / HumanScanRepository",
       "source": "https://sketchfab.com/3d-models/free-018-kana-walk-f465652729944a66aed790cd88fa0b0f",
-      "changes": "换装、绑定、纹理及鞋组件改作。鞋和衣物改作来源 https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md 。详见 assets/visitors-trousers/qing/SOURCES.md。",
+      "changes": "青禾的头部、发型、上衣、眼睑形变与高斯点由 ShiKu 依据生成参考制作。沿用改作的手部、裤装与骨架。青禾沿用鞋底接地点，重做米白低帮鞋。鞋履来源 https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md 。见 assets/visitors-trousers/qing/SOURCES.md。近景网格。",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
     },
     {
       "path": "assets/visitors-trousers/qing/walking.bin",
-      "sha256": "67d75b77e1c151314159f4c7e2413c33366dd9ff87aadf6d9f8a3907ad4aa407",
+      "sha256": "1efb16cc1f954c33c26c4da7e1d1905df0657205d5b5af4613e4b15264ac099b",
       "license": "CC BY 4.0",
-      "credit": "Atelier Brown / ddd, Digital Reality Lab / HumanScanRepository",
+      "credit": "ShiKu, Atelier Brown / ddd, Digital Reality Lab / HumanScanRepository",
       "source": "https://sketchfab.com/3d-models/free-018-kana-walk-f465652729944a66aed790cd88fa0b0f",
-      "changes": "换装、绑定、纹理及鞋组件改作。鞋和衣物改作来源 https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md 。详见 assets/visitors-trousers/qing/SOURCES.md。 展厅漫游版；保留原始网格、骨骼、蒙皮及材质，漫游贴图最长边1024像素，采用 gzip 编码。",
+      "changes": "青禾的头部、发型、上衣、眼睑形变与高斯点由 ShiKu 依据生成参考制作。沿用改作的手部、裤装与骨架。青禾沿用鞋底接地点，重做米白低帮鞋。鞋履来源 https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md 。见 assets/visitors-trousers/qing/SOURCES.md。漫游网格使用 WebP 纹理及 gzip 压缩。",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
     },
     {

@@ -1,5 +1,11 @@
-# 同一人物的整段原作步行试样
+# 青禾与行川的步态对照
 
-右侧动作来自 Atelier Brown / ddd (@endonoriko) 的 [Free 018 Kana Walk](https://sketchfab.com/3d-models/free-018-kana-walk-f465652729944a66aed790cd88fa0b0f)，依原件 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 标注使用与改作，创作者未为本试样背书。原 GLB 含一段名为 mixamo.com 的动画，不能据此推断此步态由 Kana 本人表演。原件出处、哈希和人物信息见[采集记录](../../visitors-natural/qing/SOURCES.md)，现有衣着见[青禾的制作记录](../../visitors-trousers/qing/SOURCES.md)。
+[人物试走室](../../../walk-study.html)使用展馆当前的[青禾与行川](../SOURCES.md)和同一套[全身动作记录](../../visitors-whole/motions/SOURCES.md)。两人都以每秒 1.28 米的速度在平地直行。程序略过起步，从各自进入稳定步态后的左脚着地开始，按每秒 60 帧记录六秒的关节位置和旋转。两边各按自己的步频前进。地面网格每格半米，半速播放只改变观看速度。
 
-制作时将同一骨架的原绑定坐标转换到馆内米制坐标。[随库关节数据](kana-native.json)记录一个周期的时长、采样数、骨盆位移和关节旋转。可在本地启动展馆后打开[步态对照](../../../walk-study.html)，观察同一人物在两种动作下的肩、膝和脚步。将骨盆沿行进方向的总位移抽出，地面按原速滚动。替换平底鞋后，用整个人的高度补偿最低鞋底相对地板的位置，不修改原片髋膝角。未使用生成视频、未改变当前出场角色。左边按同样的移动速度运行馆内控制器，两边的周期之后独立推进。原片只有直行，不代表试样已经具备停步、转身和楼梯动作。
+步频按六秒内前进的步态周期数折算，每个周期含两步。平均步长等于速度乘以每步所用的时间。这些数字描述这次三维回放，不代表人物原型的实测步态。播放、拖动和切换视角都在浏览器本地完成。
+
+## 旧版试样与署名
+
+旧版对照页曾将青禾的馆内步态与 [Free 018 Kana Walk](https://sketchfab.com/3d-models/free-018-kana-walk-f465652729944a66aed790cd88fa0b0f) 的原作动画并排展示。原作由 Atelier Brown / ddd (@endonoriko) 发布，依 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用与改作。创作者未为本试样背书。原 GLB 含一段名为 mixamo.com 的动画，不能据此推断此步态由 Kana 本人表演。出处与原件哈希见[采集记录](../../visitors-natural/qing/SOURCES.md)。
+
+制作旧版试样时，将原绑定坐标转换为馆内米制坐标，抽出骨盆沿行进方向的总位移，用地面滚动表现前进，并按平底鞋的最低点补偿整个人物的高度。[原试样数据](kana-native.json)保留了约 1.27 秒的直行周期、采样数、骨盆位移和关节旋转。它对应旧版骨架，目前的对照页不再加载这段数据。

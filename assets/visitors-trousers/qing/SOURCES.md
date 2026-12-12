@@ -1,11 +1,13 @@
-# 青禾的燕麦灰直筒裤
+# 青禾的展馆造型
 
-青禾的原型 Kana 在拍摄时穿了一条浅色九分布裤。此次使用摄影原件上属于这条裤子的前后两块连续布面，沿用她本人的髋、膝、踝和穿衣时的身体轮廓。向外侧及裤管前后留出余量，把裤边延至鞋口，染成燕麦灰，在布面补上轻压褶、斜插袋口和窄后嵌线。纹理中的细微明暗来自原始摄影，织纹、袋线、裤内腰头、裤口反折和炭灰短袜由展馆制作。「斜纹」是本次造型的面料设计。原作由 Atelier Brown / ddd（Sketchfab 作者名 endonoriko）发布。[原作者作品](https://sketchfab.com/3d-models/free-018-kana-walk-f465652729944a66aed790cd88fa0b0f) · [采集文件、校验值与使用记录](../../visitors-natural/qing/SOURCES.md) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+青禾是 ShiKu 设计的虚构女访客。长发盘成高髻，耳侧留出碎发，耳垂各有一枚珍珠耳钉。象牙白针织衫用罗纹表现衣领、肩线和袖口。深咖长裤在腰头和裤脚收窄，保留膝部弯曲的余量。
 
-上半身来自[馆内灰绿衬衣版本](../../visitors-fitted/qing/SOURCES.md)。运动鞋来自 Digital Reality Lab / HumanScanRepository 的 HSR0028-Body-058，已在前版校正鞋楦并重建鞋底。此次去掉鞋口附近与主网格完全脱离的摄影残片。组成鞋帮和鞋底的三角面、贴图、法线和脚踝权重仍沿用原版。短袜由鞋内延伸到裤腿里，脚踝弯曲时随足部和小腿共同转动。极近距离可见鞋帮的原始扫描边缘。[鞋履摄影与改作记录](../../visitors-fitted/qing/SOURCES.md) · [HSRD-100 许可](https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md#license)
+[AI 生成的造型参考图](../../visitors-fitted/qing/reference.webp) · [造型、眼睑与漫游模型的制作](../../visitors-fitted/SOURCES.md)
 
-在项目根目录运行以下命令，可以从已随馆提供的真人原件与换装档重建低模和近景。使用 Python 3.12、NumPy 和 Pillow。
+## 组成与署名
 
-```sh
-PYTHONDONTWRITEBYTECODE=1 python scripts/visitor-trousers/qing.py
-```
+- ShiKu 用生成参考重新制作脸部、耳朵、发束、颈肩、耳钉、衣身和左右袖筒。选人肖像由该三维模型渲染。
+- 骨架、手部与裤装的基础网格来自 Atelier Brown / ddd（endonoriko）的 [Kana](https://sketchfab.com/3d-models/free-018-kana-walk-f465652729944a66aed790cd88fa0b0f)。上一版使用同一原件重绘裤装、口袋、腰头、裤脚与袜子。这次重新拟合手腕及裤装，调整颜色与裤管轮廓。[原件与改作记录](../../visitors-natural/qing/SOURCES.md)
+- 米白低帮鞋的鞋底着地点沿用 Digital Reality Lab / HumanScanRepository 的 HSR0028-Body-058。鞋面、鞋带与底边重新制作，脚踝绑定继承馆内前版。[鞋履改作](../../visitors-fitted/qing/SOURCES.md) · [HSRD 授权](https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md#license)
+
+上述模型与改作依 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 提供，使用时按组件保留 ShiKu 和原作者署名。

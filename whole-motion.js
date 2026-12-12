@@ -250,7 +250,7 @@ export function makeWholeMotion(model,{id='',groundHeightAt=()=>0}={}) {
   let breathingPhase=(identity%63)/10,gazeYaw=0,gazePitch=0,gazeResidual=0;
   let hipsAboveFloor=NaN,hipsVelocity=0;
   let priorYaw=0,phase=.60,pivotPhase=0,pivotDirection='pivotLeft',walkWeight=0,turnWeight=0;
-  let lastSpeed=0,stopTime=1,stopBlend=1,stopTake='stop',stopping=false,valid=false;
+  let lastSpeed=0,stopTime=1,stopBlend=0,stopTake='stop',stopping=false,valid=false;
   let entering=false,startDistance=0,startTake='start',starts=0,curveRate=0;
 
   function worldOrient(joint,target){
@@ -267,9 +267,8 @@ export function makeWholeMotion(model,{id='',groundHeightAt=()=>0}={}) {
     rotation.setFromUnitVectors(tmp,tmp2);joint.getWorldQuaternion(previousFrame);
     worldOrient(joint,localRotation.copy(rotation).multiply(previousFrame));
   }
-  // The scan only has a wrist joint for Yukihiro. Points 0/5/9/17 of
-  // the registered hand landmarks are the wrist, index, middle and little
-  // knuckles, respectively (scripts/visitor-tailoring/heng/hand-landmarks.json).
+  // The original male scan has only a wrist joint. Preserve its calibration
+  // when a room loads a cached mesh without the newer visitorPalm landmarks.
   const scanHands={
     Left:{index:[.40964,.84422,.01502],middle:[.41005,.83635,-.01031],pinky:[.39979,.84386,-.05356]},
     Right:{index:[-.42729,.84265,.03488],middle:[-.43283,.83488,.01051],pinky:[-.42950,.84143,-.03669]}
@@ -283,14 +282,21 @@ export function makeWholeMotion(model,{id='',groundHeightAt=()=>0}={}) {
   }
   function armBinding(side,sign){
     const arm=nodes[side+'Arm'],elbow=nodes[side+'ForeArm'],hand=nodes[side+'Hand'];
+    // Three palm landmarks, in model-space metres in the bind pose. Use the
+    // wearer's own measurements even on compact rigs with a single hand joint.
+    const palm=hand.joint.userData.visitorPalm;
     function knuckle(name){
+      const key=name.toLowerCase();
+      if(palm?.[key])return v().fromArray(palm[key]);
+      if(id==='heng')return v().fromArray(scanHands[side][key]);
       const joint=model.getObjectByName(side+'Hand'+name+'1');
-      if(id!=='heng'&&joint)return restPoint(joint);
-      return v().fromArray(scanHands[side][name.toLowerCase()]);
+      return joint?restPoint(joint):null;
     }
-    const along=knuckle('Middle').sub(hand.restPosition).normalize();
-    const radial=knuckle('Index').sub(knuckle('Pinky'));
-    const dorsal=along.clone().cross(radial).normalize().multiplyScalar(-sign);
+    const middle=knuckle('Middle'),index=knuckle('Index'),little=knuckle('Pinky');
+    const along=middle?middle.sub(hand.restPosition).normalize():hand.restPosition.clone().sub(elbow.restPosition).normalize();
+    const dorsal=index&&little
+      ?along.clone().cross(index.sub(little)).normalize().multiplyScalar(-sign)
+      :new THREE.Vector3(sign,0,0);
     const upper=elbow.restPosition.clone().sub(arm.restPosition).normalize();
     const lower=hand.restPosition.clone().sub(elbow.restPosition).normalize();
     // The photographed dorsal direction defines axial roll independently of
@@ -336,7 +342,7 @@ export function makeWholeMotion(model,{id='',groundHeightAt=()=>0}={}) {
       // takes. Preserve the independent reversal of upper arm and forearm.
       const fromRest=lerp(-.055,upperPitch,performanceWeight);
       const fromElbow=lerp(restElbow,forePitch-upperPitch,performanceWeight*.8);
-      const reach=lerp(.87,.74,quietWalk);
+      const reach=lerp(.94,.85,quietWalk);
       const pitch=lerp(fromRest,lerp(-.055,measured('upper',index),reach),levelWeight);
       const lowerPitch=lerp(fromRest+fromElbow,lerp(restElbow-.055,measured('fore',index),reach),levelWeight);
       // Fitted to the actual hip and knuckle surfaces at passing, including
@@ -352,7 +358,7 @@ export function makeWholeMotion(model,{id='',groundHeightAt=()=>0}={}) {
       // retain their radial (thumb) edge forward; rotation never accumulates
       // from the previous frame or from an unrelated ASF forearm twist.
       const wristMotion=opticalAxis(side>0?'leftWrist':'rightWrist',phase,slowFraction);
-      const roll=.065+performanceWeight*clamp(wristMotion,-.24,.24);
+      const roll=.02+performanceWeight*clamp(wristMotion,-.17,.17);
       upperBack.copy(armSide).multiplyScalar(side).addScaledVector(facing,.04+roll*.25);
       lowerBack.copy(armSide).multiplyScalar(side).addScaledVector(facing,roll);
       worldOrient(shoulder,armFrame(upperDir,upperBack,rollQ).multiply(upperBind));
@@ -440,22 +446,29 @@ export function makeWholeMotion(model,{id='',groundHeightAt=()=>0}={}) {
       entering=true;stopping=false;startDistance=0;
       startTake=((lead>=.25&&lead<.75)!==!!(starts++%2))?'startRight':'start';
     }
-    if(stopping&&(acceleration>.4||isPivot))stopping=false;
+    // A shorter stride (analog input, stairs, or a slower remote visitor)
+    // can begin with the same deceleration as a full stop. Return to the
+    // walking cycle as soon as the visitor maintains forward speed.
+    if(stopping&&dt>0&&(isPivot||(moving&&acceleration>=-.08)))stopping=false;
     if(entering&&!moving&&acceleration<=0&&startDistance<.025)entering=false;
     if(!stopping&&!isPivot&&((acceleration<-.65&&lastSpeed>.18&&speed<1.12)||(lastSpeed>.025&&!moving))){
-      stopping=true;entering=false;stopBlend=0;
+      stopping=true;
       // Match the remaining momentum to the end of the capture. Replaying the
       // performer's full last step after a tap made the stationary leg kick up.
       stopTime=lerp(.80,.70,smoothstep(lastSpeed,.22,1.05));
       // Align the trailing leg with the captured braking step.
       stopTake=phase<.5?'stopRight':'stop';
     }
-    if(stopping){
-      stopTime=Math.min(1,stopTime+dt*1.65/layout.clips.stop.duration);
-      stopBlend=Math.min(1,stopBlend+dt*4.3);
-    }
+    // Keep the braking pose as a separate motion layer. Dropping the
+    // last step immediately when a pivot starts can teleport a swinging foot.
+    stopTime=Math.min(1,stopTime+dt*1.65/layout.clips.stop.duration);
+    stopBlend=smooth(stopBlend,stopping?1:0,11,dt);
+    if(Math.abs(stopBlend-Number(stopping))<.001)stopBlend=Number(stopping);
+    if(stopping&&!moving&&stopBlend>.99)entering=false;
     if(isPivot)entering=false;
-    const stepLength=clamp(.18+speed/(1.16*size),0,1);
+    // Match walking.js at its full 1.28 m/s. Shorten slower strides before
+    // slowing their rhythm so a gentle input still completes a step.
+    const stepLength=clamp(.23+.77*speed/1.28,0,1);
     walkWeight=smooth(walkWeight,moving?stepLength:0,10,dt);
     if(!moving&&walkWeight<.001)walkWeight=0;
     curveRate=smooth(curveRate,dt>0?dyaw/dt:0,8,dt);
@@ -475,21 +488,22 @@ export function makeWholeMotion(model,{id='',groundHeightAt=()=>0}={}) {
     for(const part of components)part.weight/=total;
     const stride=components.reduce((sum,c)=>sum+c.weight*layout.clips[c.name].distance*
       legLength/layout.dimensions[c.name],0)*strideScale;
-    if(moving){
-      const cycleRate=speed/(stride*Math.max(.32,walkWeight));
-      phase=(phase+dt*Math.min(cycleRate,1.04+.05*clamp(curvature,0,2)))%1;
-    }
+    // Keep the preview pace, including its upper limit during turns.
+    // Use the same cycle length when approaching heel strike.
+    const cycleRate=Math.min(speed/(stride*Math.max(.32,walkWeight)),1.04+.05*clamp(curvature,0,2));
+    const distancePerCycle=speed/Math.max(.3,cycleRate);
+    if(moving)phase=(phase+dt*cycleRate)%1;
     let startTime=0,startWeight=0;
     if(entering){
-      startDistance+=dt*speed;
       const spec=layout.clips.start;
+      startDistance+=dt*Math.max(speed,spec.distance*size/spec.duration);
       startTime=progressAtDistance(spec.travel,startDistance/(spec.distance*size*strideScale));
       const sideOffset=startTake==='startRight'?.5:0;
       if(startTime<1){
         // Both measured takes reach their second heel strike at the last frame.
         const startPhase=(startTime-spec.firstHeel)/((1-spec.firstHeel)*2);
         phase=(1+sideOffset+startPhase+(lead-Math.round(lead*2)/2)*.6)%1;
-        startWeight=smoothstep(startTime,0,.17)*(1-smoothstep(startTime,.63,1));
+        startWeight=smoothstep(startTime,0,.17)*(1-smoothstep(startTime,.63,1))*walkWeight;
       }else entering=false;
     }
     if(isPivot){
@@ -501,13 +515,15 @@ export function makeWholeMotion(model,{id='',groundHeightAt=()=>0}={}) {
     turnWeight=smooth(turnWeight,pivotTarget,12,dt);
     if(turnWeight<.001)turnWeight=0;
     const pivot=sample(pivotDirection,pivotPhase),start=sample(startTake,startTime);
-    const stand=stopping?sample(stopTake,stopTime):restPose;
-    const w=stopping?walkWeight*(1-stopBlend):walkWeight;
+    const stand=sample(stopTake,stopTime);
+    const w=walkWeight*(1-stopBlend);
+    startWeight*=1-stopBlend;
     for(const c of components)c.pose=sample(c.name,phase);
     model.getWorldQuaternion(basis);facing.copy(forward).applyQuaternion(basis);
     for(const bone of chain){
       if(bone.hand)continue; // The final wrist frame uses the photographed palm.
-      projectedRotation(stand,bone,aQ);
+      projectedRotation(restPose,bone,aQ);
+      if(stopBlend) aQ.slerp(projectedRotation(stand,bone,cQ),stopBlend);
       if(w>1e-5){
         let sum=0;
         for(const c of components){
@@ -540,7 +556,7 @@ export function makeWholeMotion(model,{id='',groundHeightAt=()=>0}={}) {
         // Heel and toe markers span a flexible foot. A rigid mesh rotates
         // about its ankle, so preserve the captured timing, with the residual
         // forefoot flexion carried by the toe joint during the push-off.
-        const shoeRoll=roll>0?roll*.80:roll*.86;
+        const shoeRoll=roll>0?roll*(id==='heng'?.65:.80):roll*.86;
         const correction=(shoeRoll-recorded)*w*(1-startWeight)*(1-turnWeight);
         aQ.premultiply(rotation.setFromAxisAngle(footAxis,correction));
       }
@@ -548,9 +564,11 @@ export function makeWholeMotion(model,{id='',groundHeightAt=()=>0}={}) {
       worldOrient(bone.joint,aQ);
     }
 
-    const mixChannel=k=>{
+    const mixChannel=(k,weight=w)=>{
       const gait=components.reduce((sum,c)=>sum+c.weight*value(c.pose,k),0);
-      return lerp(lerp(lerp(value(stand,k),gait,w),value(start,k),startWeight),value(pivot,k),turnWeight);
+      const idle=lerp(value(restPose,k),value(stand,k),stopBlend);
+      const stride=lerp(idle,gait,weight);
+      return lerp(lerp(stride,value(start,k),startWeight),value(pivot,k),turnWeight);
     };
     rootMove.set(mixChannel(0)*size,mixChannel(1)*size,mixChannel(2)*size);
     const activeStep=Math.max(w,startWeight);
@@ -558,7 +576,10 @@ export function makeWholeMotion(model,{id='',groundHeightAt=()=>0}={}) {
     rootMove.add(rest);model.localToWorld(rootMove);
     pelvis.position.copy(pelvis.parent.worldToLocal(rootMove));model.updateMatrixWorld(true);
     const levels=legs.map(leg=>soleFloor(leg));
-    const contact=legs.map((_,i)=>mixChannel(3+i));
+    // Short steps have a smaller swing, but still alternate their support
+    // foot. Scaling contact timing by stride length plants both shoes.
+    const supportWeight=Math.max(w,smoothstep(speed,.06,.30)*(1-stopBlend));
+    const contact=legs.map((_,i)=>mixChannel(3+i,supportWeight));
     // Bring the support shoe to the measured ground. Preserve the difference
     // in height between the two shoes from the original performance.
     const min=Math.min(levels[0].gap,levels[1].gap);
@@ -572,10 +593,14 @@ export function makeWholeMotion(model,{id='',groundHeightAt=()=>0}={}) {
       Math.abs(groundHeightAt(position.x+.48,position.z)-tread)<.012&&
       Math.abs(groundHeightAt(position.x-.48,position.z)-tread)<.012;
     const straight=even?levelLoad:0;
-    let drop=0,load=0,supportDrop=0;
+    let drop=0,weightedDrop=0,load=0,reachDrop=0;
     for(const [i,leg] of legs.entries()){
       leg.ankle.getWorldQuaternion(leg.footQ);leg.ankle.getWorldPosition(leg.goal);
-      const support=contact[i]>.48;
+      leg.phase=(phase+i*.5)%1;
+      leg.duty=components.reduce((sum,c)=>sum+c.weight*layout.clips[c.name].duty[i],0);
+      // A sampled contact may bleed across the loop boundary. In a regular
+      // stride keep the outgoing toe free until the next heel actually lands.
+      const support=contact[i]>.48&&(straight<.9||leg.phase<leg.duty+.1);
       leg.hip.getWorldPosition(a);leg.knee.getWorldPosition(b);leg.ankle.getWorldPosition(c);
       // Before floor registration these three joints still contain the
       // performer's flexion. Store the length implied by that knee bend.
@@ -613,17 +638,15 @@ export function makeWholeMotion(model,{id='',groundHeightAt=()=>0}={}) {
         leg.release.copy(offset);
       }else if(!support)leg.release.multiplyScalar(Math.exp(-dt*13));
       leg.goal.add(leg.release);
-      const local=(phase+i*.5)%1;
-      const anticipate=smoothstep(local,.82,.98)*straight;
-      leg.approaching=!support&&anticipate>.6;
+      const local=leg.phase;
+      const anticipate=smoothstep(local,.86,.998)*straight;
+      leg.approaching=!support&&anticipate>.93;
       if(!support&&anticipate>0){
-        const rate=Math.min(speed/(stride*Math.max(.32,walkWeight)),1.04+.05*clamp(curvature,0,2));
-        const length=speed/Math.max(.3,rate);
+        // Decelerate the foot through the capture's heel strike. Include
+        // the horizontal motion of the root through the final swing.
         const reach=offset.subVectors(leg.goal,position).dot(facing);
         const remaining=1-local;
-        // A quadratic approach has zero world-space forward speed at strike:
-        // root travel covers exactly the linear part as remaining -> 0.
-        const desired=length*(.235+remaining-12*remaining**2);
+        const desired=distancePerCycle*(.239+.46*remaining-13*remaining**2);
         leg.goal.addScaledVector(facing,clamp(desired-reach,-.15,.15)*anticipate);
       }
       leg.held=support;
@@ -633,28 +656,18 @@ export function makeWholeMotion(model,{id='',groundHeightAt=()=>0}={}) {
         // Optical toe/heel markers can skim the floor before the new sole has
         // finished its forward swing. Preserve clearance for the thicker shoe
         // until the captured heel strike, then transfer its weight to the floor.
-        const duty=components.reduce((sum,c)=>sum+c.weight*layout.clips[c.name].duty[i],0);
-        const swing=((phase+i*.5)%1-duty)/(1-duty);
+        const swing=(local-leg.duty)/(1-leg.duty);
         // A light foot that is carried around a pivot must leave the
         // tread before sweeping sideways into a new heading.
         if(turnWeight>.06)clearance=Math.max(clearance,.026*size*turnWeight*smoothstep(1-contact[i],.25,.9));
-        if(swing>0&&w>.04)clearance=Math.max(clearance,.024*size*w*Math.sin(Math.PI*clamp(swing,0,1))**.55);
-
+        if(swing>0&&w>.04)clearance=Math.max(clearance,.024*size*w*Math.sin(Math.PI*clamp(swing,0,1)));
       }
       // Close the terminal swing on the heel strike of the same cycle.
       // A clearance blended from several takes can still be a few cm high
       // on their last sampled frame, although the new heel is about to load.
-      const legPhase=local;
-      clearance*=1-(1-smoothstep(1-legPhase,0,.12))*straight;
+      clearance*=lerp(1,smoothstep(1-local,0,.12),straight);
+      clearance*=lerp(1,smoothstep(local,leg.duty-.008,leg.duty+.072),straight);
       leg.clearance=clearance;leg.goal.y+=clearance-shifted.gap;
-      leg.hip.getWorldPosition(base);
-      const reach=leg.thigh+leg.shin-.001,horiz=(leg.goal.x-base.x)**2+(leg.goal.z-base.z)**2;
-      drop=Math.max(drop,(base.y-leg.goal.y-Math.sqrt(Math.max(.0001,reach**2-horiz)))*(support?1:1-straight));
-      const phaseLoad=smoothstep(legPhase,0,.095)*(1-smoothstep(legPhase,.49,.595));
-      if(support&&phaseLoad>0){
-        supportDrop+=phaseLoad*(base.y-leg.goal.y-Math.sqrt(Math.max(.0001,leg.recordedSpan2-horiz)));
-        load+=phaseLoad;
-      }
     }
     // When steering changes halfway through a captured cross-step, the old
     // planted shoe may occupy the new swing trajectory. Give the swing leg
@@ -669,32 +682,54 @@ export function makeWholeMotion(model,{id='',groundHeightAt=()=>0}={}) {
       legs[0].goal.addScaledVector(apart,overlap*leftShare);
       legs[1].goal.addScaledVector(apart,-overlap*(1-leftShare));
     }
-    const reachDrop=drop;
-    if(load>0)drop=Math.max(drop,(supportDrop/load)*straight);
+    // During double support transfer the pelvis between the two measured
+    // leg spans. Keep a separate hard reach limit for terrain and steps.
+    for(const leg of legs){
+      leg.hip.getWorldPosition(base);
+      const dx=leg.goal.x-base.x,dz=leg.goal.z-base.z,horiz=dx*dx+dz*dz;
+      const length=leg.thigh+leg.shin-.001;
+      const height=base.y-leg.goal.y;
+      const limit=height-Math.sqrt(Math.max(.0001,length*length-horiz));
+      drop=Math.max(drop,limit*(leg.held?1:1-straight));
+      // Amount by which to lower this hip to recover the captured knee.
+      const bend=height-Math.sqrt(Math.max(.0001,leg.recordedSpan2-horiz));
+      const transfer=smoothstep(leg.phase,0,leg.duty-.5)*(1-smoothstep(leg.phase,.50,leg.duty));
+      weightedDrop+=bend*transfer;
+      load+=transfer;
+      const contactWeight=smoothstep(leg.phase,0,leg.duty-.48)*(1-smoothstep(leg.phase,leg.duty-.032,leg.duty+.045));
+      reachDrop=Math.max(reachDrop,bend*contactWeight);
+    }
     const pelvisY=pelvis.getWorldPosition(a).y;
-    const target=pelvisY-clamp(drop,0,.13)-position.y;
+    const shift=load?weightedDrop/load:0;
+    const target=pelvisY-clamp(lerp(drop,Math.max(shift,reachDrop),straight),0,.13)-position.y;
     if(!Number.isFinite(hipsAboveFloor)||straight<.001){hipsAboveFloor=target;hipsVelocity=0;}
     else{
-      const rate=25;
+      const rate=45;
       const delta=hipsAboveFloor-target,u=(hipsVelocity+rate*delta)*dt,z=Math.exp(-rate*dt);
       hipsAboveFloor=target+(delta+u)*z;
       hipsVelocity=(hipsVelocity-rate*u)*z;
     }
     const filtered=lerp(target,hipsAboveFloor,straight);
-    movePelvis(Math.min(-Math.min(reachDrop,.13),filtered+position.y-pelvisY));
-    for(const [i,leg] of legs.entries()){
+    drop+=straight*.67*Math.max(0,reachDrop-drop);
+    movePelvis(Math.min(-Math.min(drop,.13),filtered+position.y-pelvisY));
+    // An unloaded shoe can change its path. Fit its arc to the original
+    // knee bend before the IK solve instead of straightening it to full reach.
+    for(const leg of legs){
       if(leg.held||straight<.001)continue;
-      const swing=(phase+i*.5)%1;
-      const weight=smoothstep(swing,.61,.70)*(1-smoothstep(swing,.89,.98))*straight;
+      const swing=leg.phase;
+      const weight=smoothstep(swing,leg.duty,leg.duty+.09)*(1-smoothstep(swing,.93,1))*straight;
       leg.hip.getWorldPosition(base);
-      const horiz=(leg.goal.x-base.x)**2+(leg.goal.z-base.z)**2;
+      const dx=leg.goal.x-base.x,dz=leg.goal.z-base.z,horiz=dx*dx+dz*dz;
       const recordedY=base.y-Math.sqrt(Math.max(.001,leg.recordedSpan2-horiz));
-      leg.goal.y+=clamp(recordedY-leg.goal.y,-Math.max(0,leg.clearance-.015),.035)*weight;
-      const dz=leg.goal.z-base.z,dx=leg.goal.x-base.x,dh=leg.goal.y-base.y;
-      const radius=leg.thigh+leg.shin-.002;
-      const available=Math.sqrt(Math.max(.0001,radius*radius-dh*dh));
-      const reach=Math.hypot(dx,dz);
-      if(reach>available){leg.goal.x=base.x+dx*lerp(1,available/reach,straight);leg.goal.z=base.z+dz*lerp(1,available/reach,straight);}
+      leg.goal.y+=clamp(recordedY-leg.goal.y,-leg.clearance*.63,.04)*weight;
+      const dh=leg.goal.y-base.y;
+      const available=Math.sqrt(Math.max(.0001,leg.recordedSpan2-dh*dh));
+      const reach=Math.sqrt(horiz);
+      if(reach>available){
+        const scale=lerp(1,available/reach,straight);
+        leg.goal.x=base.x+dx*scale;
+        leg.goal.z=base.z+dz*scale;
+      }
     }
     for(const leg of legs){
       solve(leg);leg.hip.updateWorldMatrix(true,true);
@@ -761,7 +796,7 @@ export function makeWholeMotion(model,{id='',groundHeightAt=()=>0}={}) {
   function reset(){
     if(valid)restoreUpper();
     priorYaw=measure();previous.copy(position);phase=lead;pivotPhase=0;entering=false;starts=0;startDistance=curveRate=0;
-    walkWeight=turnWeight=lastSpeed=0;stopping=false;stopTime=stopBlend=1;
+    walkWeight=turnWeight=lastSpeed=0;stopping=false;stopTime=1;stopBlend=0;
     gazeYaw=gazePitch=gazeResidual=0;hipsAboveFloor=NaN;hipsVelocity=0;
     for(const leg of legs){leg.held=leg.approaching=false;leg.release.set(0,0,0);}
     valid=true;draw(0,0,0);rememberUpper();upperMotion(0,null);face.reset();
@@ -804,7 +839,7 @@ export function makeWholeMotion(model,{id='',groundHeightAt=()=>0}={}) {
     }
     rememberUpper();upperMotion(0,null);
   }
-  function locomotionSettling(){return walkWeight>.001||turnWeight>.001||(stopping&&stopTime<1);}
+  function locomotionSettling(){return walkWeight>.001||turnWeight>.001||stopBlend!==Number(stopping)||(stopping&&stopTime<1);}
   function isSettling(){return locomotionSettling()||gazeResidual>.006;}
   reset();
   return {reset,update,isSettling,captureState,restoreState};

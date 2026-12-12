@@ -1,5 +1,34 @@
 import * as THREE from 'three';
 
+// One clock per visitor. Changing mesh resolution mid-blink must not reopen the eyes.
+export function visitorBlink(random=Math.random){
+  let phase,targets=[];
+  const {smoothstep}=THREE.MathUtils;
+  function apply(){
+    const weight=phase<.085?smoothstep(phase,0,.085):1-smoothstep(phase,.11,.26);
+    for(const {values,index} of targets)values[index]=weight;
+  }
+  function reset(){phase=-1.65-random()*1.9;apply();}
+  reset();
+  return {
+    reset,
+    bind(figure){
+      targets=[];
+      figure.traverse(mesh=>{
+        const index=mesh.morphTargetDictionary?.Blink;
+        if(index!=null&&mesh.morphTargetInfluences)targets.push({values:mesh.morphTargetInfluences,index});
+      });
+      apply();
+    },
+    update(dt){
+      if(!targets.length||!(dt>0))return;
+      phase+=Math.min(dt,.1);
+      if(phase>=.26)phase=-2.35-random()*3.15;
+      apply();
+    }
+  };
+}
+
 // The source scan supplies both the surface classification and the two eye patches.
 // Patches are sampled as a colour difference so their neutral value is exactly zero.
 const atlases=new Map();

@@ -1,3 +1,4 @@
+import {prepareSplats,bindSplats,disposeSplats} from './visitor-splats.js';
 import * as THREE from 'three';
 import {GLTFLoader} from './real-viewer/vendor/addons/loaders/GLTFLoader.js';
 import {prepareScanSurface} from './scan-surface.js';
@@ -36,6 +37,7 @@ function enableCornealReflection(mesh) {
 }
 
 export function disposeVisitorObject(object) {
+  disposeSplats(object);
   const geometries=new Set(), materials=new Set(), textures=new Set(), skeletons=new Set();
   object.traverse(node => {
     if (node.geometry) geometries.add(node.geometry);
@@ -55,7 +57,9 @@ export function disposeVisitorObject(object) {
   object.removeFromParent();
 }
 
-function prepare({scene}) {
+async function prepare(gltf) {
+  const {scene}=gltf;
+  await prepareSplats(gltf);
   scene.rotation.y=Math.PI;
   scene.traverse(mesh=>{
     if (!mesh.isMesh) return;
@@ -64,7 +68,26 @@ function prepare({scene}) {
     mesh.receiveShadow=true;
     enableCornealReflection(mesh);
     for (const m of [].concat(mesh.material)) {
-      // Keep each original's colour, roughness and authored normal maps together.
+      // These three photographic surfaces share a fill baked into the original
+      // colour map. Let the gallery lights illuminate the skin and cotton.
+      if (m.name === 'Kana · captured head and hands' || m.name.startsWith('Celadon ·')) {
+        m.emissive.setRGB(0, 0, 0);
+        m.color.setRGB(1, 1, 1);
+      }
+      if(m.userData.shikuCapture){
+        m.toneMapped=false;
+        m.color.setScalar(.16);
+        m.emissive.setScalar(.82);
+        m.roughness=.84;
+        if(m.vertexColors){
+          m.onBeforeCompile=shader=>{
+            shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+              #include <emissivemap_fragment>
+              totalEmissiveRadiance*=vColor.rgb;`);
+          };
+          m.customProgramCacheKey=()=>'shiku-captured-skin';
+        }
+      }
       if (m.map) m.map.anisotropy=4;
     }
   });
@@ -89,7 +112,9 @@ function poseableCopy(source) {
     const releaseSurface=prepareScanSurface(copy);
     if (releaseSurface) scanReleases.push(releaseSurface);
   }
+  const free=bindSplats(source,figure);
   return {figure, dispose(){
+    free?.();
     figure.removeFromParent();
     for(const release of scanReleases) release();
     for(const skeleton of skeletons.values()) skeleton.dispose();

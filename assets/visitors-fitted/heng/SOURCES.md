@@ -1,11 +1,13 @@
-# 行川的整身与服装
+# 行川的展馆造型
 
-行川沿用 Yukihiro Iwayama 本人公开的 88 张全身照片重建。其脸、头发、颈、两只手、臀部、腿部轮廓都与原始同一套关节相配，重建与原始采集可分别查阅。[作者的照片和使用条件](https://github.com/HappyOcean/Full_Body_Photogrammetry/tree/ff5ba9ac9258741ecf395c2902365540afd960a2) · [上一版完整采集出处](../../visitors-natural/heng/SOURCES.md)
+行川是 ShiKu 设计的虚构男访客。头发向侧面梳起，短发在耳后和后颈收束。驼色夹克的后领单独成形，前襟敞开处露出白色圆领衫。下摆在抬腿时随同侧大腿轻微活动，给炭灰长裤留出余量。
 
-石青色短袖和深灰斜纹长裤是展馆配制的衣服。原拍穿背心和束脚裤。展馆以同一个人体原有的肩、臂、胸、腰、臀和膝部表面为基准，给短袖增加袖筒余量，把裤腿放宽并延长到鞋口。极近处可见织纹为程序设计，几何保留了本人姿态和部分原衣料的褶线。原始领口、袖口、裤头与口袋的位置通过米制表面重新制作，后袋各有一圈压线。腰臀处的原衣摆重叠区域按邻近截面重新整形。
+[AI 生成的造型参考图](reference.webp) · [造型、眼睑与漫游模型的制作](../SOURCES.md)
 
-每个袖口和下方的手臂在同一连续网格上，并使用对应一侧的骨骼。上臂自肩峰向肘部逐渐减小胸部权重。裤腰随骨盆，自后袋下方过渡至各自的大腿。手指从拍摄时的张开手势略微向掌心弯曲。原始手部测量点在制作工作台留档。
+## 组成与署名
 
-深灰系带运动鞋来自 Digital Reality Lab / HumanScanRepository 的 HSR0042-Body-011，以 CC BY 4.0 授权。鞋跟与鞋头整只跟随对应脚踝旋转，脚掌着地时仍保留投影和压纹。[鞋的登记记录](../../visitors-natural/heng/SOURCES.md) · [采集者的许可](https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md#license)
+- ShiKu 用生成参考重新制作头部、耳朵、发束、颈肩、衣身、翻领和袖筒。选人肖像由该三维模型渲染。原创设计按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名 ShiKu。
+- 沿用馆内前版的骨架、手部和下装基础，重新拟合手腕和裤腰，调整裤装颜色。前版使用 Yukihiro Iwayama 公开的全身照片重建并改作。原作者允许使用、重建和公开成品，要求署名并链接出处。原始相机照片未随馆分发。[作者与使用条件](https://github.com/HappyOcean/Full_Body_Photogrammetry/tree/ff5ba9ac9258741ecf395c2902365540afd960a2) · [原重建记录](../../visitors-natural/heng/SOURCES.md)
+- 深色系带运动鞋来自 Digital Reality Lab / HumanScanRepository 的 HSR0042-Body-011。鞋底与鞋面跟随对应脚踝转动，沿用前版的配准与鞋底改作，适用 CC BY 4.0。[鞋的登记记录](../../visitors-natural/heng/SOURCES.md) · [HSRD 授权](https://huggingface.co/datasets/digitalrealitylab/HSRD-100/blob/9cc5e9c138dd310dc88c95c80e5db0a3ecb7971a/README.md#license)
 
-本次拟合在原始工作台运行 `PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 python scripts/visitor-fitting/heng/fit.py`。该离线步骤从库内原有的 gallery 与 portrait 两档扫描读取原生坐标、相机颜色、法线、骨骼与权重。复现使用 C 编译器、Python 3.12、NumPy 1.26.4、SciPy 1.15.3、Pillow 11.3.0。此历史制作脚本未随公开版分发。
+使用成品时须同时遵守上述来源的条件。

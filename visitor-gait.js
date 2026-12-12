@@ -3,7 +3,7 @@ import {VISITORS} from './visitor-roster.js';
 import {acquireVisitorFigure} from './visitor-model.js';
 import {visitorContact} from './visitor-contact.js';
 import {makeWholeMotion} from './whole-motion.js';
-import {scanPerformance} from './scan-surface.js';
+import {scanPerformance,visitorBlink} from './scan-surface.js';
 export {VISITORS};
 
 const FIGURES=new Map(VISITORS.map(spec=>[spec.id,spec]));
@@ -17,7 +17,8 @@ export function makeVisitor(isCurrent=()=>true,invalidate=()=>{},initialId=VISIT
   const ready=new Promise(resolve=>{initialResult=resolve;});
   function finishInitial(ok){initialResult?.(ok);initialResult=null;}
 
-  function reset(){active?.rig.reset();active?.surface?.reset();}
+  const blink=visitorBlink();
+  function reset(){active?.rig.reset();active?.surface?.reset();blink.reset();}
   function trim(){
     for(const [file,item] of loaded){
       if(item===active||file===requestedFile)continue;
@@ -61,7 +62,7 @@ export function makeVisitor(isCurrent=()=>true,invalidate=()=>{},initialId=VISIT
       }
       if(active!==next){
         const prior=active,same=prior?.id===id,pose=same?prior.rig.captureState():null;
-        root.add(next.figure);active=next;
+        root.add(next.figure);active=next;blink.bind(next.figure);
         if(pose)next.rig.restoreState(pose);
         else reset();
         prior?.figure.removeFromParent();contact.bind(next.figure);contact.update();
@@ -82,7 +83,7 @@ export function makeVisitor(isCurrent=()=>true,invalidate=()=>{},initialId=VISIT
     setVisible(value){root.visible=!!value;if(root.visible)reset();invalidate();},
     update(motion={}){
       if(!active||!root.visible)return;
-      active.rig.update(motion);active.surface?.update(motion);contact.update();
+      active.rig.update(motion);active.surface?.update(motion);blink.update(motion.dt);contact.update();
     },
     dispose(){
       if(disposed)return;

@@ -7,5 +7,10 @@
     "esbuild": "0.28.2",
     "miniflare": "5.20261110.2-beta",
     "wrangler": "4.161.0"
+  },
+  "overrides": {
+    "miniflare@5.20261110.2-beta": {
+      "ws@8.21.0": "8.23.0"
+    }
   }
 }
