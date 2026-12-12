@@ -18,7 +18,7 @@ const clipNames=Object.keys(layout.clips);
 // Stride relative to bone length, contribution of the quieter second walker,
 // and the starting lead. The application still owns speed and direction.
 const bearing={
-  qing:[1.06,.70,.51], heng:[1.03,.62,.02]
+  qing:[.96,.78,.51], heng:[.97,.62,.02]
 };
 function cyclicValue(table,phase){
   const t=phase*table.length,index=Math.floor(t);
@@ -342,13 +342,13 @@ export function makeWholeMotion(model,{id='',groundHeightAt=()=>0}={}) {
       // takes. Preserve the independent reversal of upper arm and forearm.
       const fromRest=lerp(-.055,upperPitch,performanceWeight);
       const fromElbow=lerp(restElbow,forePitch-upperPitch,performanceWeight*.8);
-      const reach=lerp(.88,.79,quietWalk);
+      const reach=lerp(.94,.85,quietWalk);
       const pitch=lerp(fromRest,lerp(-.055,measured('upper',index),reach),levelWeight);
-      const lowerPitch=lerp(fromRest+fromElbow,lerp(restElbow-.055,measured('fore',index),reach*.85),levelWeight);
+      const lowerPitch=lerp(fromRest+fromElbow,lerp(restElbow-.055,measured('fore',index),reach),levelWeight);
       // Fitted to the actual hip and knuckle surfaces at passing, including
       // the inward reach of the fingers beside the trousers.
-      const upperNeutral=id==='heng'?.159:.145;
-      const foreNeutral=id==='heng'?.104:.094;
+      const upperNeutral=id==='heng'?.173:.154;
+      const foreNeutral=id==='heng'?.106:.09;
       const upperOut=side*Math.tan(upperNeutral+measured('upperSide',index)*levelWeight);
       const lowerOut=side*Math.tan(foreNeutral+measured('foreSide',index)*levelWeight);
       upperDir.copy(armDirection(pitch,upperOut));
@@ -358,7 +358,7 @@ export function makeWholeMotion(model,{id='',groundHeightAt=()=>0}={}) {
       // retain their radial (thumb) edge forward; rotation never accumulates
       // from the previous frame or from an unrelated ASF forearm twist.
       const wristMotion=opticalAxis(side>0?'leftWrist':'rightWrist',phase,slowFraction);
-      const roll=.055+performanceWeight*clamp(wristMotion,-.18,.18);
+      const roll=.02+performanceWeight*clamp(wristMotion,-.17,.17);
       upperBack.copy(armSide).multiplyScalar(side).addScaledVector(facing,.04+roll*.25);
       lowerBack.copy(armSide).multiplyScalar(side).addScaledVector(facing,roll);
       worldOrient(shoulder,armFrame(upperDir,upperBack,rollQ).multiply(upperBind));
@@ -488,9 +488,9 @@ export function makeWholeMotion(model,{id='',groundHeightAt=()=>0}={}) {
     for(const part of components)part.weight/=total;
     const stride=components.reduce((sum,c)=>sum+c.weight*layout.clips[c.name].distance*
       legLength/layout.dimensions[c.name],0)*strideScale;
-    // Preserve each capture's distance per cycle. Keep turns short without
-    // imposing the same cadence on differently proportioned bodies.
-    const cycleRate=Math.min(speed/(stride*Math.max(.32,walkWeight)),1.08+.06*clamp(curvature,0,2));
+    // Keep the preview pace, including its upper limit during turns.
+    // Use the same cycle length when approaching heel strike.
+    const cycleRate=Math.min(speed/(stride*Math.max(.32,walkWeight)),1.04+.05*clamp(curvature,0,2));
     const distancePerCycle=speed/Math.max(.3,cycleRate);
     if(moving)phase=(phase+dt*cycleRate)%1;
     let startTime=0,startWeight=0;

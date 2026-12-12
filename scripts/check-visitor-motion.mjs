@@ -20,14 +20,54 @@ const {makeWholeMotion}=await import('../whole-motion.js');
 globalThis.fetch=originalFetch;
 const THREE=await import('three');
 const {visitorBlink}=await import('../scan-surface.js');
+const {prepareSplats,bindSplats,disposeSplats}=await import('../visitor-splats.js');
 const {GLTFLoader}=await import('../real-viewer/vendor/addons/loaders/GLTFLoader.js');
 const loader=new GLTFLoader().register(()=>({name:'motion-test-material',loadMaterial:async()=>new THREE.MeshStandardMaterial()}));
 const flat={snap:p=>({...p}),route:(_,p)=>[p],slide:(p,x,z)=>({x:p.x+x,z:p.z+z})};
 
+// A rig can walk even if the portrait layer is missing or its blink
+// displacement is out of sync. Check all three load paths before posing it.
+async function checkField(gltf,path){
+  const {scene,parser}=gltf, field=parser.json.extras?.shikuGaussians;
+  const head=scene.getObjectByName('Head'),face=scene.getObjectByName('Portrait');
+  assert(head?.isBone&&face?.skeleton?.bones.includes(head),path+' missing head joint');
+  assert(field?.version===1&&Number.isInteger(field.count)&&field.count>0&&field.count<=500000,path+' invalid field');
+  assert.equal(parser.json.bufferViews[field.bufferView].byteLength,field.count*18,path);
+  await prepareSplats(gltf);
+  const release=bindSplats(scene,scene);
+  const dots=head.children.find(c=>c.geometry?.isInstancedBufferGeometry);
+  assert(dots&&release,path+' splats not attached to Head');
+  const {attributes:a,instanceCount,boundingSphere}=dots.geometry;
+  assert.equal(instanceCount,field.count,path);
+  const p=new THREE.Vector3(),n=new THREE.Vector3(),d=new THREE.Vector3();
+  let left=false,right=false;
+  for(let i=0;i<instanceCount;i++){
+    p.fromBufferAttribute(a.center,i).multiplyScalar(.00001);
+    n.fromBufferAttribute(a.axis,i);
+    d.fromBufferAttribute(a.closure,i).multiplyScalar(.0001);
+    if(!boundingSphere.containsPoint(p)||Math.abs(n.length()-1)>.01||
+       !a.shape.getX(i)||!a.shape.getY(i)||d.length()>.013)assert.fail(path+' invalid splat '+i);
+    if(d.lengthSq()>0){
+      if(p.z<=0||p.y<=0||Math.abs(p.x)>.07)assert.fail(path+' blink outside face '+i);
+      if(d.y<-.002&&a.pigment.getW(i)>0){if(p.x<0)left=true;else right=true;}
+    }
+  }
+  assert(left&&right,path+' missing left/right lid closure');
+  const lid=face.morphTargetDictionary.Blink;
+  for(const w of [0,.5,1,0]){
+    face.morphTargetInfluences[lid]=w;
+    dots.onBeforeRender(null,scene);
+    assert.equal(dots.material.uniforms.blink.value,w,path);
+  }
+  release();disposeSplats(scene);assert.equal(dots.parent,null,path);
+}
+
 async function readMesh(path,compressed){
   const bytes=await readFile(new URL(path,root));
   const glb=compressed?gunzipSync(bytes):bytes;
-  const {scene}=await loader.parseAsync(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.byteLength),'');
+  const gltf=await loader.parseAsync(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.byteLength),'');
+  await checkField(gltf,path);
+  const {scene}=gltf;
   scene.rotation.y=Math.PI;
   return scene;
 }

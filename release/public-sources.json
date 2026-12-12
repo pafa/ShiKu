@@ -258,6 +258,7 @@
   "visitor-picker.js",
   "visitor-playback.js",
   "visitor-roster.js",
+  "visitor-splats.js",
   "visual-comparisons.js",
   "walk-companion.css",
   "walk-companion.js",
