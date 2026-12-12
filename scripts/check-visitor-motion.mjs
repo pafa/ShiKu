@@ -19,6 +19,7 @@ globalThis.fetch=(url,...options)=>url instanceof URL&&url.href===motionURL.href
 const {makeWholeMotion}=await import('../whole-motion.js');
 globalThis.fetch=originalFetch;
 const THREE=await import('three');
+const {visitorBlink}=await import('../scan-surface.js');
 const {GLTFLoader}=await import('../real-viewer/vendor/addons/loaders/GLTFLoader.js');
 const loader=new GLTFLoader().register(()=>({name:'motion-test-material',loadMaterial:async()=>new THREE.MeshStandardMaterial()}));
 const flat={snap:p=>({...p}),route:(_,p)=>[p],slide:(p,x,z)=>({x:p.x+x,z:p.z+z})};
@@ -37,7 +38,26 @@ for(const visitor of VISITORS){
   const bodies=await Promise.all([
     readMesh(visitor.walkingBody,true),readMesh(visitor.body,false),readMesh(visitor.detailBody,false)
   ]);
+  const blink=visitorBlink(()=>0);
   for(const body of bodies){
+    const face=body.getObjectByName('Portrait');
+    const lid=face?.morphTargetDictionary?.Blink;
+    assert(lid!=null,visitor.label+' missing eyelid morph');
+    const delta=face.geometry.morphAttributes.position[lid];
+    assert.equal(delta.count,face.geometry.attributes.position.count);
+    assert(delta.array.every(Number.isFinite)&&delta.array.some(x=>Math.abs(x)>.002));
+    blink.bind(body);
+    assert.equal(face.morphTargetInfluences[lid],0);
+    for(let frame=0;frame<105;frame++)blink.update(dt);
+    assert.equal(face.morphTargetInfluences[lid],1);
+    const next=bodies[(bodies.indexOf(body)+1)%bodies.length].getObjectByName('Portrait');
+    assert.equal(next.morphTargetInfluences[next.morphTargetDictionary.Blink],0);
+    blink.bind(next);
+    assert.equal(next.morphTargetInfluences[next.morphTargetDictionary.Blink],1);
+    for(let frame=0;frame<12;frame++)blink.update(dt);
+    assert.equal(next.morphTargetInfluences[next.morphTargetDictionary.Blink],0);
+    blink.bind(body);blink.reset();
+    assert.equal(face.morphTargetInfluences[lid],0);
     rootGroup.add(body);
     rootGroup.position.set(0,0,0);rootGroup.rotation.y=0;rootGroup.updateMatrixWorld(true);
     walker.reset(0,0,0);

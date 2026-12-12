@@ -1,4 +1,6 @@
-# 青禾的衬衣、牛仔裤与步行鞋
+# 青禾的衬衣、牛仔裤与步行鞋（历史造型）
+
+本页留存旧版素材来源与鞋履改作记录。当前展馆使用[另一套头部和衣物](../../visitors-trousers/qing/SOURCES.md)。
 
 青禾的头发、脸、双手、身形、卷袖棉衬衣和 66 个关节沿用 Atelier Brown / ddd 的完整摄影人物 Kana。灰绿色衣身后片沿肩胛之间的实际曲面重新舒展，减弱原始横向隆起及相应摄影阴影，保留下摆、侧腋和袖肘的自然褶皱。两档的脸、头发和手使用的色图与上版逐字节相等。[Kana 原作](https://sketchfab.com/3d-models/free-018-kana-walk-f465652729944a66aed790cd88fa0b0f) · [衬衣的改作记录](../../visitors-everyday/qing/SOURCES.md)
 

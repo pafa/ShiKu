@@ -20,7 +20,7 @@
 .gs-details{display:flex;flex-direction:column;align-items:stretch;justify-content:center;position:relative;padding:28px;min-width:0}
 .gs-gender{font:12px/1.4 var(--ui,sans-serif);color:#77644e}
 .gs-caption h3{font:500 clamp(24px,3vw,39px)/1.35 var(--song,serif);margin:8px 0 6px;letter-spacing:.05em}
-.gs-caption p{font:14px/1.7 var(--song,serif);margin:0;color:#655644}
+.gs-caption p{font:14px/1.7 var(--song,serif);margin:0;color:#655644;text-wrap:balance}
 .gs-pair{display:flex;align-items:stretch;gap:7px;margin:28px 0 0}
 .gs-pair button{flex:1;padding:9px 3px;border:1px solid #aa9d86;border-radius:2px;color:#635843;font:12px/1.35 var(--ui,sans-serif)}
 .gs-pair button[aria-pressed=true]{background:#e4dcc6;border-color:#68674e;color:#303c30}
